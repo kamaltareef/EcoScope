@@ -24,7 +24,8 @@ public class PollutionDashboard extends Application {
     // UI Components
     private TableView<CityData> table;
     private Label statusLabel;
-    private Label countLabel;
+    private Label countLabel; // Shows count at bottom
+    private Label viewTitleLabel; // NEW: Shows Title at top
     private BorderPane rootLayout;
 
     public static void main(String[] args) {
@@ -39,27 +40,40 @@ public class PollutionDashboard extends Application {
         rootLayout = new BorderPane();
         rootLayout.setStyle("-fx-background-color: white;");
 
-        // 2. Center Area (Count Label + Table)
+        // 2. Center Area Layout
         VBox centerBox = new VBox(10);
-        centerBox.setPadding(new Insets(15));
+        centerBox.setPadding(new Insets(20));
+        centerBox.setAlignment(Pos.TOP_CENTER);
 
-        // Initialize Count Label
-        countLabel = new Label("Total Cities Found: 0");
-        countLabel.setFont(Font.font("Arial", FontWeight.BOLD, 18));
-        countLabel.setTextFill(Color.web("#2c3e50"));
+        // -- TOP: View Title --
+        viewTitleLabel = new Label("All Cities Data");
+        viewTitleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        viewTitleLabel.setTextFill(Color.web("#2c3e50"));
+        viewTitleLabel.setPadding(new Insets(0, 0, 10, 0)); // Add some space below title
 
-        // Initialize Table (Using your new column order)
+        // -- MIDDLE: Table --
         table = createTable();
+        // This ensures the table expands to fill empty space
+        VBox.setVgrow(table, Priority.ALWAYS);
 
-        // Add both to center layout
-        centerBox.getChildren().addAll(countLabel, table);
+        // -- BOTTOM: Count Label --
+        countLabel = new Label("Total Cities Found: 0");
+        countLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        countLabel.setTextFill(Color.web("#7f8c8d"));
+        countLabel.setPadding(new Insets(5, 0, 0, 0));
+        // Align count to the right side (optional, looks cleaner)
+        countLabel.setMaxWidth(Double.MAX_VALUE);
+        countLabel.setAlignment(Pos.CENTER_RIGHT);
+
+        // Add components to Center VBox in correct order
+        centerBox.getChildren().addAll(viewTitleLabel, table, countLabel);
         rootLayout.setCenter(centerBox);
 
         // 3. Side Menu (The Buttons)
         ScrollPane sideMenu = createSideMenu();
         rootLayout.setLeft(sideMenu);
 
-        // 4. Status Bar
+        // 4. Status Bar (Very bottom of window)
         statusLabel = new Label("System Ready. Waiting for user action...");
         statusLabel.setPadding(new Insets(5));
         statusLabel.setStyle("-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
@@ -67,9 +81,9 @@ public class PollutionDashboard extends Application {
         rootLayout.setBottom(statusLabel);
 
         // 5. Load "All Data" immediately on startup
-        loadDataFromDatabase("SELECT * FROM environment_data");
+        loadDataFromDatabase("SELECT * FROM environment_data", "All Cities Data");
 
-        Scene scene = new Scene(rootLayout, 1100, 700);
+        Scene scene = new Scene(rootLayout, 1100, 750);
         primaryStage.setScene(scene);
         primaryStage.show();
     }
@@ -78,8 +92,14 @@ public class PollutionDashboard extends Application {
     //           DATABASE CONNECTION
     // ==========================================
 
-    private void loadDataFromDatabase(String sqlQuery) {
+    /**
+     * Updated method: Now accepts a 'title' string to update the top label.
+     */
+    private void loadDataFromDatabase(String sqlQuery, String viewTitle) {
         statusLabel.setText("Connecting to database...");
+
+        // Update the Top Title
+        viewTitleLabel.setText(viewTitle);
 
         ObservableList<CityData> data = FXCollections.observableArrayList();
 
@@ -104,8 +124,8 @@ public class PollutionDashboard extends Application {
             // Update Table
             table.setItems(data);
 
-            // Update the Count Label
-            countLabel.setText("Total Cities Found: " + data.size());
+            // Update the Bottom Count Label
+            countLabel.setText("Total Records Found: " + data.size());
 
             statusLabel.setText("✅ Success! Loaded " + data.size() + " rows from MySQL.");
             statusLabel.setTextFill(Color.web("#27ae60"));
@@ -143,39 +163,42 @@ public class PollutionDashboard extends Application {
         // --- Custom Filter Section ---
         Label lblFilter = createMenuHeader("CUSTOM FILTERS");
 
-        // Input Fields (Shared)
-        TextField minField = new TextField();
-        minField.setPromptText("Min Value");
+        TextField minField = new TextField(); minField.setPromptText("Min Value");
+        TextField maxField = new TextField(); maxField.setPromptText("Max Value");
 
-        TextField maxField = new TextField();
-        maxField.setPromptText("Max Value");
-
-        // Filter Buttons
         Button btnFilterWater = createMenuButton("Filter Water (Range)");
         Button btnFilterAir = createMenuButton("Filter Air (Range)");
 
         VBox filterBox = new VBox(10, minField, maxField, btnFilterWater, btnFilterAir);
         filterBox.setPadding(new Insets(0,0,20,0));
 
-        // ================= BUTTON ACTIONS (SQL) =================
+        // ================= BUTTON ACTIONS =================
 
         // 1. Show All
         btnShowAll.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data"
+                "SELECT * FROM environment_data",
+                "All Cities Data"
         ));
 
-        // 2. Max/Min Buttons
+        // 2. Max/Min Buttons (Pass specific titles)
         btnMaxWater.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MAX(water_pollution) FROM environment_data)"
+                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MAX(water_pollution) FROM environment_data)",
+                "Cities with Maximum Water Pollution"
         ));
+
         btnMaxAir.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)"
+                "SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)",
+                "Cities with Maximum Air Pollution"
         ));
+
         btnMinWater.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MIN(water_pollution) FROM environment_data)"
+                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MIN(water_pollution) FROM environment_data)",
+                "Cities with Minimum Water Pollution"
         ));
+
         btnMinAir.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)"
+                "SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)",
+                "Cities with Minimum Air Pollution"
         ));
 
         // 3. Water Range Filter
@@ -184,7 +207,8 @@ public class PollutionDashboard extends Application {
                 double min = Double.parseDouble(minField.getText());
                 double max = Double.parseDouble(maxField.getText());
                 loadDataFromDatabase(
-                        "SELECT * FROM environment_data WHERE water_pollution BETWEEN " + min + " AND " + max
+                        "SELECT * FROM environment_data WHERE water_pollution BETWEEN " + min + " AND " + max,
+                        "Water Pollution Range: " + min + " - " + max
                 );
             } catch (NumberFormatException ex) {
                 showAlert("Input Error", "Please enter valid numbers for Min and Max.");
@@ -197,7 +221,8 @@ public class PollutionDashboard extends Application {
                 double min = Double.parseDouble(minField.getText());
                 double max = Double.parseDouble(maxField.getText());
                 loadDataFromDatabase(
-                        "SELECT * FROM environment_data WHERE air_quality BETWEEN " + min + " AND " + max
+                        "SELECT * FROM environment_data WHERE air_quality BETWEEN " + min + " AND " + max,
+                        "Air Quality Range: " + min + " - " + max
                 );
             } catch (NumberFormatException ex) {
                 showAlert("Input Error", "Please enter valid numbers for Min and Max.");
@@ -219,12 +244,10 @@ public class PollutionDashboard extends Application {
     //           HELPER METHODS
     // ==========================================
 
-    // UPDATED TABLE CREATION (Your requested order)
     private TableView<CityData> createTable() {
         TableView<CityData> t = new TableView<>();
         t.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Define Columns
         TableColumn<CityData, Double> colWater = new TableColumn<>("Water Pollution");
         colWater.setCellValueFactory(new PropertyValueFactory<>("waterPollution"));
 
