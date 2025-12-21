@@ -18,25 +18,45 @@ public class Main {
         //System.out.println("=== First " + limit + " rows ===");
         //printTable(cities, limit);
 
-        // 2) שאילתה: האזורים שבהם זיהום המים מקסימלי
+        //שאילתה: האזורים שבהם זיהום המים מקסימלי
         List<CityData> maxWaterCities = CityQueries.getCitiesWithMaxWaterPollution(cities);
         double maxWater = CityQueries.getMaxWaterPollution(cities);
-
         System.out.println();
         System.out.println("================================================");
         System.out.println("=== Regions with MAX water pollution (" + maxWater + ") ===");
         System.out.println("================================================");
         printTable(maxWaterCities, maxWaterCities.size());
         System.out.println();
-        // 3) שאילתה: האזורים שבהם רמת ה- (AirQuality) היא מקסימלית
+
+        //שאילתה: האזורים שבהם רמת זיהום האוויר היא מקסימלית
         List<CityData> maxAirCities = CityQueries.getCitiesWithMaxAirQuality(cities);
         double maxAir = CityQueries.getMaxAirQuality(cities);
-
         System.out.println();
         System.out.println("============================================");
         System.out.println("=== Regions with MAX air quality (" + maxAir + ") ===");
         System.out.println("============================================");
         printTable(maxAirCities, maxAirCities.size());
+
+        //שאילתה: האזורים שבהם זיהום המים מינימלי
+        List<CityData> minWaterCities = CityQueries.getCitiesWithMinWaterPollution(cities);
+        double minWater = CityQueries.getMinWaterPollution(cities);
+        System.out.println();
+        System.out.println("================================================");
+        System.out.println("=== Regions with MIN water pollution (" + minWater + ") ===");
+        System.out.println("================================================");
+        printTable(minWaterCities, minWaterCities.size());
+        System.out.println();
+
+        //שאילתה: האזורים שבהם רמת זיהום האוויר היא מינימלי
+        List<CityData> minAirCities = CityQueries.getCitiesWithMinAirQuality(cities);
+        double minAir = CityQueries.getMinAirQuality(cities);
+        System.out.println();
+        System.out.println("============================================");
+        System.out.println("=== Regions with MIN air quality (" + minAir + ") ===");
+        System.out.println("============================================");
+        printTable(minAirCities, minAirCities.size());
+
+
     }
 
 
