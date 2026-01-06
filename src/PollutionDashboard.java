@@ -11,7 +11,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
-
 import java.sql.*;
 
 public class PollutionDashboard extends Application {
@@ -24,8 +23,8 @@ public class PollutionDashboard extends Application {
     // UI Components
     private TableView<CityData> table;
     private Label statusLabel;
-    private Label countLabel; // Shows count at bottom
-    private Label viewTitleLabel; // NEW: Shows Title at top
+    private Label countLabel;
+    private Label viewTitleLabel;
     private BorderPane rootLayout;
 
     public static void main(String[] args) {
@@ -45,42 +44,39 @@ public class PollutionDashboard extends Application {
         centerBox.setPadding(new Insets(20));
         centerBox.setAlignment(Pos.TOP_CENTER);
 
-        // -- TOP: View Title --
+        // Header Title
         viewTitleLabel = new Label("All Cities Data");
-        viewTitleLabel.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+        viewTitleLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 24));
         viewTitleLabel.setTextFill(Color.web("#2c3e50"));
-        viewTitleLabel.setPadding(new Insets(0, 0, 10, 0)); // Add some space below title
+        viewTitleLabel.setPadding(new Insets(0, 0, 10, 0));
 
-        // -- MIDDLE: Table --
+        // Table
         table = createTable();
-        // This ensures the table expands to fill empty space
         VBox.setVgrow(table, Priority.ALWAYS);
 
-        // -- BOTTOM: Count Label --
+        // Count Label
         countLabel = new Label("Total Cities Found: 0");
-        countLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        countLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 14));
         countLabel.setTextFill(Color.web("#7f8c8d"));
         countLabel.setPadding(new Insets(5, 0, 0, 0));
-        // Align count to the right side (optional, looks cleaner)
         countLabel.setMaxWidth(Double.MAX_VALUE);
         countLabel.setAlignment(Pos.CENTER_RIGHT);
 
-        // Add components to Center VBox in correct order
         centerBox.getChildren().addAll(viewTitleLabel, table, countLabel);
         rootLayout.setCenter(centerBox);
 
-        // 3. Side Menu (The Buttons)
+        // 3. Side Menu (Redesigned)
         ScrollPane sideMenu = createSideMenu();
         rootLayout.setLeft(sideMenu);
 
-        // 4. Status Bar (Very bottom of window)
+        // 4. Status Bar
         statusLabel = new Label("System Ready. Waiting for user action...");
         statusLabel.setPadding(new Insets(5));
         statusLabel.setStyle("-fx-background-color: #ecf0f1; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
         statusLabel.setMaxWidth(Double.MAX_VALUE);
         rootLayout.setBottom(statusLabel);
 
-        // 5. Load "All Data" immediately on startup
+        // 5. Load "All Data" immediately
         loadDataFromDatabase("SELECT * FROM environment_data", "All Cities Data");
 
         Scene scene = new Scene(rootLayout, 1100, 750);
@@ -88,19 +84,10 @@ public class PollutionDashboard extends Application {
         primaryStage.show();
     }
 
-    // ==========================================
-    //           DATABASE CONNECTION
-    // ==========================================
-
-    /**
-     * Updated method: Now accepts a 'title' string to update the top label.
-     */
+    // --- DATABASE CONNECTION ---
     private void loadDataFromDatabase(String sqlQuery, String viewTitle) {
         statusLabel.setText("Connecting to database...");
-
-        // Update the Top Title
         viewTitleLabel.setText(viewTitle);
-
         ObservableList<CityData> data = FXCollections.observableArrayList();
 
         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
@@ -121,12 +108,8 @@ public class PollutionDashboard extends Application {
                 data.add(new CityData(water, air, country, region, city));
             }
 
-            // Update Table
             table.setItems(data);
-
-            // Update the Bottom Count Label
             countLabel.setText("Total Records Found: " + data.size());
-
             statusLabel.setText("✅ Success! Loaded " + data.size() + " rows from MySQL.");
             statusLabel.setTextFill(Color.web("#27ae60"));
 
@@ -138,112 +121,104 @@ public class PollutionDashboard extends Application {
         }
     }
 
-    // ==========================================
-    //              SIDEBAR MENU
-    // ==========================================
+    // --- SIDEBAR MENU (REDESIGNED) ---
     private ScrollPane createSideMenu() {
-        VBox menu = new VBox(10);
-        menu.setPadding(new Insets(15));
+        VBox menu = new VBox(5); // Tight spacing between items, larger spacing between sections
+        menu.setPadding(new Insets(0)); // Removed padding to let hover effects touch edges
         menu.setStyle("-fx-background-color: #2c3e50;");
-        menu.setPrefWidth(250);
-        menu.setMinHeight(700);
+        menu.setPrefWidth(260);
+        menu.setMinHeight(750);
 
-        // --- Header ---
-        Label lblMain = createMenuHeader("MAIN QUERIES");
-        Button btnShowAll = createMenuButton("📄 Show All Cities");
+        // --- 1. Dashboard & General ---
+        VBox section1 = new VBox(5);
+        section1.setPadding(new Insets(15));
+        Label lblMain = createMenuHeader("GENERAL");
+        Button btnShowAll = createMenuButton("📄 Show All Data");
 
-        // --- Analysis Section ---
-        Label lblAnalysis = createMenuHeader("CITY ANALYSIS");
+        // Highlighted Analytics Button
+        Button btnOpenAnalytics = createMenuButton("📊 Analytics Dashboard");
+        btnOpenAnalytics.setStyle("-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;");
+        btnOpenAnalytics.setOnMouseEntered(e -> btnOpenAnalytics.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;"));
+        btnOpenAnalytics.setOnMouseExited(e -> btnOpenAnalytics.setStyle("-fx-background-color: #2980b9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5;"));
 
-        Button btnMaxWater = createMenuButton("🌊 Cities: Max Water Pollution");
-        Button btnMaxAir = createMenuButton("🏭 Cities: Max Air Pollution");
-        Button btnMinWater = createMenuButton("💧 Cities: Min Water Pollution");
-        Button btnMinAir = createMenuButton("🍃 Cities: Min Air Pollution");
+        section1.getChildren().addAll(lblMain, btnShowAll, new Region(), btnOpenAnalytics);
 
-        // --- Custom Filter Section ---
-        Label lblFilter = createMenuHeader("CUSTOM FILTERS");
+        // --- 2. Data Analysis ---
+        VBox section2 = new VBox(5);
+        section2.setPadding(new Insets(15));
+        Label lblAnalysis = createMenuHeader("EXTREME VALUES");
+        Button btnMaxWater = createMenuButton("🌊 Highest Water Pollution");
+        Button btnMaxAir = createMenuButton("🏭 Highest Air Pollution");
+        Button btnMinWater = createMenuButton("💧 Lowest Water Pollution");
+        Button btnMinAir = createMenuButton("🍃 Lowest Air Pollution");
+        section2.getChildren().addAll(lblAnalysis, btnMaxWater, btnMaxAir, btnMinWater, btnMinAir);
 
-        TextField minField = new TextField(); minField.setPromptText("Min Value");
-        TextField maxField = new TextField(); maxField.setPromptText("Max Value");
+        // --- 3. Filters ---
+        VBox section3 = new VBox(10);
+        section3.setPadding(new Insets(15));
+        Label lblFilter = createMenuHeader("RANGE FILTERS");
 
-        Button btnFilterWater = createMenuButton("Filter Water (Range)");
-        Button btnFilterAir = createMenuButton("Filter Air (Range)");
+        TextField minField = new TextField();
+        minField.setPromptText("Min (0)");
+        minField.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-prompt-text-fill: #95a5a6;");
 
-        VBox filterBox = new VBox(10, minField, maxField, btnFilterWater, btnFilterAir);
-        filterBox.setPadding(new Insets(0,0,20,0));
+        TextField maxField = new TextField();
+        maxField.setPromptText("Max (100)");
+        maxField.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-prompt-text-fill: #95a5a6;");
 
-        // ================= BUTTON ACTIONS =================
+        Button btnFilterWater = createMenuButton("Filter Water");
+        Button btnFilterAir = createMenuButton("Filter Air");
 
-        // 1. Show All
-        btnShowAll.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data",
-                "All Cities Data"
-        ));
+        section3.getChildren().addAll(lblFilter, minField, maxField, btnFilterWater, btnFilterAir);
 
-        // 2. Max/Min Buttons (Pass specific titles)
-        btnMaxWater.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MAX(water_pollution) FROM environment_data)",
-                "Cities with Maximum Water Pollution"
-        ));
+        // --- Add Sections with Separators ---
+        menu.getChildren().addAll(
+                section1,
+                createSeparator(),
+                section2,
+                createSeparator(),
+                section3
+        );
 
-        btnMaxAir.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)",
-                "Cities with Maximum Air Pollution"
-        ));
+        // --- ACTIONS ---
+        btnOpenAnalytics.setOnAction(e -> {
+            try {
+                AnalyticsStage analyticsWindow = new AnalyticsStage();
+                analyticsWindow.show();
+            } catch (Exception ex) {
+                showAlert("Module Error", "AnalyticsStage class is missing or has errors.");
+            }
+        });
 
-        btnMinWater.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE water_pollution = (SELECT MIN(water_pollution) FROM environment_data)",
-                "Cities with Minimum Water Pollution"
-        ));
+        btnShowAll.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data", "All Cities Data"));
+        btnMaxWater.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE water_pollution = (SELECT MAX(water_pollution) FROM environment_data)", "Max Water Pollution"));
+        btnMaxAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)", "Max Air Pollution"));
+        btnMinWater.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE water_pollution = (SELECT MIN(water_pollution) FROM environment_data)", "Min Water Pollution"));
+        btnMinAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)", "Min Air Pollution"));
 
-        btnMinAir.setOnAction(e -> loadDataFromDatabase(
-                "SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)",
-                "Cities with Minimum Air Pollution"
-        ));
-
-        // 3. Water Range Filter
         btnFilterWater.setOnAction(e -> {
             try {
                 double min = Double.parseDouble(minField.getText());
                 double max = Double.parseDouble(maxField.getText());
-                loadDataFromDatabase(
-                        "SELECT * FROM environment_data WHERE water_pollution BETWEEN " + min + " AND " + max,
-                        "Water Pollution Range: " + min + " - " + max
-                );
-            } catch (NumberFormatException ex) {
-                showAlert("Input Error", "Please enter valid numbers for Min and Max.");
-            }
+                loadDataFromDatabase("SELECT * FROM environment_data WHERE water_pollution BETWEEN " + min + " AND " + max, "Water Range: " + min + " - " + max);
+            } catch (Exception ex) { showAlert("Input Error", "Enter valid numbers."); }
         });
 
-        // 4. Air Range Filter
         btnFilterAir.setOnAction(e -> {
             try {
                 double min = Double.parseDouble(minField.getText());
                 double max = Double.parseDouble(maxField.getText());
-                loadDataFromDatabase(
-                        "SELECT * FROM environment_data WHERE air_quality BETWEEN " + min + " AND " + max,
-                        "Air Quality Range: " + min + " - " + max
-                );
-            } catch (NumberFormatException ex) {
-                showAlert("Input Error", "Please enter valid numbers for Min and Max.");
-            }
+                loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality BETWEEN " + min + " AND " + max, "Air Quality Range: " + min + " - " + max);
+            } catch (Exception ex) { showAlert("Input Error", "Enter valid numbers."); }
         });
-
-        menu.getChildren().addAll(
-                lblMain, btnShowAll,
-                lblAnalysis, btnMaxWater, btnMaxAir, btnMinWater, btnMinAir,
-                lblFilter, filterBox
-        );
 
         ScrollPane scrollPane = new ScrollPane(menu);
         scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background: #2c3e50; -fx-border-color: transparent;"); // Removes white border
         return scrollPane;
     }
 
-    // ==========================================
-    //           HELPER METHODS
-    // ==========================================
-
+    // --- HELPER METHODS ---
     private TableView<CityData> createTable() {
         TableView<CityData> t = new TableView<>();
         t.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -270,23 +245,31 @@ public class PollutionDashboard extends Application {
     private Button createMenuButton(String text) {
         Button b = new Button(text);
         b.setMaxWidth(Double.MAX_VALUE);
-        b.setPadding(new Insets(12));
-        b.setFont(Font.font("Arial", 13));
+        b.setPadding(new Insets(10, 15, 10, 15));
+        b.setFont(Font.font("Segoe UI", 12));
         b.setAlignment(Pos.CENTER_LEFT);
-        b.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-cursor: hand; -fx-border-color: #34495e; -fx-border-width: 0 0 1 0;");
+        b.setStyle("-fx-background-color: transparent; -fx-text-fill: #ecf0f1; -fx-cursor: hand;");
 
-        b.setOnMouseEntered(e -> b.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-cursor: hand; -fx-border-color: #34495e; -fx-border-width: 0 0 1 0;"));
-        b.setOnMouseExited(e -> b.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-cursor: hand; -fx-border-color: #34495e; -fx-border-width: 0 0 1 0;"));
+        // Hover effect: Add a left border and darken background
+        b.setOnMouseEntered(e -> b.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-border-color: #3498db; -fx-border-width: 0 0 0 4;"));
+        b.setOnMouseExited(e -> b.setStyle("-fx-background-color: transparent; -fx-text-fill: #ecf0f1; -fx-border-width: 0;"));
 
         return b;
     }
 
     private Label createMenuHeader(String text) {
         Label l = new Label(text);
-        l.setTextFill(Color.web("#bdc3c7"));
-        l.setFont(Font.font("Arial", FontWeight.BOLD, 11));
-        l.setPadding(new Insets(25, 0, 5, 0));
+        l.setTextFill(Color.web("#95a5a6"));
+        l.setFont(Font.font("Segoe UI", FontWeight.BOLD, 10));
+        l.setPadding(new Insets(0, 0, 5, 0));
         return l;
+    }
+
+    private Separator createSeparator() {
+        Separator sep = new Separator();
+        sep.setOpacity(0.1); // Subtle divider
+        sep.setPadding(new Insets(5, 15, 5, 15));
+        return sep;
     }
 
     private void showAlert(String title, String content) {
