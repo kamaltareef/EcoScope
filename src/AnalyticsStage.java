@@ -84,7 +84,7 @@ public class AnalyticsStage extends Stage {
         Button btnPie = new Button("Pie Ratios");
         Button btnStats = new Button("Quick Facts");
 
-        // تم حذف btnArea من هنا ومن مصفوفة الـ Stream بالأسفل
+        // Removed btnArea from here and the Stream array below
         Stream.of(btnBar, btnPie, btnStats).forEach(b -> b.setMaxWidth(Double.MAX_VALUE));
 
         btnBar.setOnAction(e -> showBarChart());
@@ -258,36 +258,36 @@ public class AnalyticsStage extends Stage {
         VBox mainStatsContainer = new VBox(25);
         mainStatsContainer.setAlignment(Pos.TOP_CENTER);
         mainStatsContainer.setPadding(new Insets(30));
-        mainStatsContainer.setStyle("-fx-background-color: #f4f7f6;"); // خلفية رمادية فاتحة جداً للمنطقة كاملة
+        mainStatsContainer.setStyle("-fx-background-color: #f4f7f6;"); // Very light gray background for the entire area
 
         Label header = new Label("📊 Advanced Environmental Analysis");
         header.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        // حاوية عرضية للبطاقات
+        // Horizontal container for cards
         HBox cardsLayout = new HBox(20);
         cardsLayout.setAlignment(Pos.CENTER);
 
-        // بطاقة تلوث المياه
-        VBox waterCard = createAdvancedCard("Water Pollution", val1Water, worldWater, "🌊");
+        // Water Pollution Card
+        VBox waterCard = createAdvancedCard(name1 + " - Water Pollution", val1Water, worldWater, "🌊");
 
-        // بطاقة جودة الهواء
-        VBox airCard = createAdvancedCard("Air Quality Index", val1Air, worldAir, "🍃");
+        // Air Quality Card
+        VBox airCard = createAdvancedCard(name1 + " - Air Quality", val1Air, worldAir, "🍃");
 
         cardsLayout.getChildren().addAll(waterCard, airCard);
 
-        // إضافة قسم للمقارنة المزدوجة إذا كان مفعلًا
+        // Add dual comparison section if enabled
         if (isDualMode && !name2.isEmpty()) {
             HBox secondCardsLayout = new HBox(20);
             secondCardsLayout.setAlignment(Pos.CENTER);
-            VBox waterCard2 = createAdvancedCard(name2 + " - Water", val2Water, worldWater, "🌊");
-            VBox airCard2 = createAdvancedCard(name2 + " - Air", val2Air, worldAir, "🍃");
+            VBox waterCard2 = createAdvancedCard(name2 + " - Water Pollution", val2Water, worldWater, "🌊");
+            VBox airCard2 = createAdvancedCard(name2 + " - Air Quality", val2Air, worldAir, "🍃");
             secondCardsLayout.getChildren().addAll(waterCard2, airCard2);
             mainStatsContainer.getChildren().addAll(header, cardsLayout, new Separator(), secondCardsLayout);
         } else {
             mainStatsContainer.getChildren().addAll(header, cardsLayout);
         }
 
-        // وضع الحاوية داخل ScrollPane لضمان ظهورها كاملة في الشاشات الصغيرة
+        // Wrap container in ScrollPane to ensure visibility on small screens
         ScrollPane sp = new ScrollPane(mainStatsContainer);
         sp.setFitToWidth(true);
         sp.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
@@ -295,12 +295,12 @@ public class AnalyticsStage extends Stage {
         chartContainer.getChildren().add(sp);
     }
 
-    // ميثود لبناء "البطاقة" الاحترافية
+    // Method to build the professional "Card"
     private VBox createAdvancedCard(String title, double value, double worldAvg, String icon) {
         VBox card = new VBox(15);
         card.setPrefWidth(350);
         card.setPadding(new Insets(25));
-        // تصميم البطاقة: ظل، حواف دائرية، خلفية بيضاء
+        // Card design: Shadow, rounded corners, white background
         card.setStyle("-fx-background-color: white; " +
                 "-fx-background-radius: 15; " +
                 "-fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);");
@@ -314,7 +314,7 @@ public class AnalyticsStage extends Stage {
         Label lblValue = new Label(String.format("%.2f", value));
         lblValue.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        // حساب النسبة والفرق
+        // Calculate percentage and difference
         double diff = ((value - worldAvg) / worldAvg) * 100;
         boolean isBad = (title.contains("Water") && diff > 0) || (title.contains("Air") && diff < 0);
 
@@ -324,8 +324,8 @@ public class AnalyticsStage extends Stage {
                 "-fx-text-fill: " + (isBad ? "#c0392b" : "#27ae60") + "; " +
                 "-fx-font-weight: bold; -fx-background-radius: 10;");
 
-        // شريط تقدم (Progress Bar) لإظهار النسبة بلمحة بصرية
-        ProgressBar pb = new ProgressBar(value / 100.0); // نفترض أن المقياس من 100
+        // Progress Bar to visualize the percentage
+        ProgressBar pb = new ProgressBar(value / 100.0); // Assuming scale is out of 100
         pb.setPrefWidth(300);
         pb.setStyle("-fx-accent: " + (isBad ? "#e74c3c" : "#2ecc71") + ";");
 
@@ -336,5 +336,4 @@ public class AnalyticsStage extends Stage {
         card.getChildren().addAll(lblIcon, lblTitle, lblValue, lblStatus, pb, lblComparison);
         return card;
     }
-
 }
