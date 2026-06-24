@@ -4,7 +4,6 @@
     Ghazal abu shibly 326333176
     Ali Tellawi 323829119
     Adham safadi  021549134
-    hhhhhhhhhhhhhhhhhh
  */
 
 import javafx.application.Platform;
