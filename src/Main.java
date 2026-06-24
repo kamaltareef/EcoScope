@@ -10,7 +10,6 @@ public class Main {
     public static void main(String[] args) {
 
         String filePath = "C:/Users/KAMAL TAREEF/Desktop/סמסטר א/מבוא לתכנות מערכות/cities_air_quality_water_pollution.18-10-2021.csv";
-
         List<CityData> cities = ReadCsvFile.loadCities(filePath);
 
         // 1) הצגת כמה שורות ראשונות
