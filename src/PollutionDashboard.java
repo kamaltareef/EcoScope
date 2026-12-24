@@ -1,7 +1,7 @@
 /*
-    Kamal Tarif 212009492
-    Maria Matar 214655508
-    Ghazal abu shibly 326333176
+    Kamal Tarif
+    Maria Matar
+    Ghazal abu shibly
  */
 
 import javafx.application.Application;
@@ -44,7 +44,7 @@ public class PollutionDashboard extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("Environmental Database (Live MySQL Connection)");
+        primaryStage.setTitle("EcoScope - Environmental Database (Live MySQL Connection)");
 
         // 1. Root Layout
         rootLayout = new BorderPane();

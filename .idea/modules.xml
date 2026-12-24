@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/SPproject.iml" filepath="$PROJECT_DIR$/SPproject.iml" />
+      <module fileurl="file://$PROJECT_DIR$/EcoScope.iml" filepath="$PROJECT_DIR$/EcoScope.iml" />
     </modules>
   </component>
 </project>

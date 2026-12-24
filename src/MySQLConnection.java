@@ -1,7 +1,7 @@
 /*
-    Kamal Tarif 212009492
-    Maria Matar 214655508
-    Ghazal abu shibly 326333176
+    Kamal Tarif
+    Maria Matar
+    Ghazal abu shibly
  */
 
 import java.sql.Connection;

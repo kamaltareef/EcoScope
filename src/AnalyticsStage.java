@@ -1,7 +1,7 @@
 /*
-    Kamal Tarif 212009492
-    Maria Matar 214655508
-    Ghazal abu shibly 326333176
+    Kamal Tarif
+    Maria Matar
+    Ghazal abu shibly
  */
 
 import javafx.application.Platform;
@@ -38,7 +38,7 @@ public class AnalyticsStage extends Stage {
     private String name1 = "", name2 = "";
 
     public AnalyticsStage() {
-        this.setTitle("Environmental Analytics - Pro Dashboard");
+        this.setTitle("EcoScope - Environmental Analytics");
 
         mainLayout = new BorderPane();
         mainLayout.setLeft(createSidebar());
