@@ -67,13 +67,13 @@ public class MySQLConnection {
 
             // מדינות עם זיהום אוויר מינימלי
             System.out.println("\n==============================");
-            System.out.println("Countries with MIN air quality (lowest air pollution):");
+            System.out.println("Countries with MIN air quality (highest air pollution):");
             System.out.println("==============================");
             printCountriesWithMinAirQuality(conn);
 
             // מדינות עם זיהום אוויר מקסימלי
             System.out.println("\n==============================");
-            System.out.println("Countries with MAX air quality (highest air pollution):");
+            System.out.println("Countries with MAX air quality (lowest air pollution):");
             System.out.println("==============================");
             printCountriesWithMaxAirQuality(conn);
 
@@ -91,13 +91,13 @@ public class MySQLConnection {
 
             // אזורים עם זיהום אוויר מינימלי
             System.out.println("\n==============================");
-            System.out.println("Regions with MIN air quality (lowest air pollution):");
+            System.out.println("Regions with MIN air quality (highest air pollution):");
             System.out.println("==============================");
             printRegionsWithMinAirQuality(conn);
 
             // אזורים עם זיהום אוויר מקסימלי
             System.out.println("\n==============================");
-            System.out.println("Regions with MAX air quality (highest air pollution):");
+            System.out.println("Regions with MAX air quality (lowest air pollution):");
             System.out.println("==============================");
             printRegionsWithMaxAirQuality(conn);
 

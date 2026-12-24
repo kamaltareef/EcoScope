@@ -60,7 +60,7 @@ public class CityQueries {
 
     // Find minimum water pollution value in the list
     public static double getMinWaterPollution(List<CityData> cities){
-        double min = Double.NEGATIVE_INFINITY;
+        double min = Double.POSITIVE_INFINITY;
 
         for (CityData c : cities){
             if (c.getWaterPollution() < min){
@@ -72,7 +72,7 @@ public class CityQueries {
 
     // Find minimum air quality value in the list
     public static double getMinAirQuality(List<CityData> cities){
-        double min = Double.NEGATIVE_INFINITY;
+        double min = Double.POSITIVE_INFINITY;
 
         for (CityData c : cities){
             if (c.getAirQuality() < min){

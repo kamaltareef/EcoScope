@@ -326,7 +326,7 @@ public class AnalyticsStage extends Stage {
         double diff = ((value - worldAvg) / worldAvg) * 100;
         boolean isBad = (title.contains("Water") && diff > 0) || (title.contains("Air") && diff < 0);
 
-        Label lblStatus = new Label(isBad ? "⚠️ ABOVE AVERAGE" : "✅ BELOW AVERAGE");
+        Label lblStatus = new Label((isBad ? "⚠️ " : "✅ ") + (diff > 0 ? "ABOVE AVERAGE" : "BELOW AVERAGE"));
         lblStatus.setPadding(new Insets(5, 10, 5, 10));
         lblStatus.setStyle("-fx-background-color: " + (isBad ? "#fadbd8" : "#d4efdf") + "; " +
                 "-fx-text-fill: " + (isBad ? "#c0392b" : "#27ae60") + "; " +

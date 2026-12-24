@@ -134,13 +134,19 @@ public class PollutionDashboard extends Application {
         String goodIcon = isWater ? "💧" : "🌟";
         String badIcon = isWater ? "🛢️" : "🏭";
 
+        // Water pollution: lower is better. Air quality: higher is better (0 = poor, 100 = excellent).
+        String bestFunc = isWater ? "MIN" : "MAX";
+        String worstFunc = isWater ? "MAX" : "MIN";
+        String bestWord = isWater ? "Minimum" : "Maximum";
+        String worstWord = isWater ? "Maximum" : "Minimum";
+
         // 1. Create Split Screen
         SplitPane splitPane = new SplitPane();
         splitPane.setOrientation(Orientation.VERTICAL);
 
-        // --- TOP TABLE: SHOW ONLY THE MINIMUM (Best) ---
+        // --- TOP TABLE: SHOW ONLY THE BEST RECORDS ---
         VBox topBox = new VBox(5); topBox.setPadding(new Insets(10));
-        Label topLabel = new Label(goodIcon + " Best Record: Minimum " + subject);
+        Label topLabel = new Label(goodIcon + " Best Record: " + bestWord + " " + subject);
         topLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 16));
         topLabel.setTextFill(Color.web("#27ae60")); // Green
 
@@ -153,9 +159,9 @@ public class PollutionDashboard extends Application {
         VBox.setVgrow(topTable, Priority.ALWAYS);
         topBox.getChildren().addAll(topLabel, topCount, topTable);
 
-        // --- BOTTOM TABLE: SHOW ONLY THE MAXIMUM (Worst) ---
+        // --- BOTTOM TABLE: SHOW ONLY THE WORST RECORDS ---
         VBox bottomBox = new VBox(5); bottomBox.setPadding(new Insets(10));
-        Label bottomLabel = new Label(badIcon + " Worst Record: Maximum " + subject);
+        Label bottomLabel = new Label(badIcon + " Worst Record: " + worstWord + " " + subject);
         bottomLabel.setFont(Font.font("Segoe UI", FontWeight.BOLD, 16));
         bottomLabel.setTextFill(Color.web("#c0392b")); // Red
 
@@ -174,8 +180,8 @@ public class PollutionDashboard extends Application {
         statusLabel.setText("🚀 Running Threads: Fetching exact MIN and MAX for " + subject + "...");
 
         // 2. Define Queries (Exact Min / Max)
-        String queryBest = "SELECT * FROM environment_data WHERE " + column + " = (SELECT MIN(" + column + ") FROM environment_data)";
-        String queryWorst = "SELECT * FROM environment_data WHERE " + column + " = (SELECT MAX(" + column + ") FROM environment_data)";
+        String queryBest = "SELECT * FROM environment_data WHERE " + column + " = (SELECT " + bestFunc + "(" + column + ") FROM environment_data)";
+        String queryWorst = "SELECT * FROM environment_data WHERE " + column + " = (SELECT " + worstFunc + "(" + column + ") FROM environment_data)";
 
         // 3. Thread 1: Fetch ONLY Best
         Thread thread1 = new Thread(() -> {
@@ -308,9 +314,9 @@ public class PollutionDashboard extends Application {
         btnDualWater.setOnAction(e -> loadDualData("WATER"));
 
         btnMaxWater.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE water_pollution = (SELECT MAX(water_pollution) FROM environment_data)", "Max Water Pollution"));
-        btnMaxAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)", "Max Air Pollution"));
+        btnMaxAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)", "Highest Air Pollution (Lowest Air Quality)"));
         btnMinWater.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE water_pollution = (SELECT MIN(water_pollution) FROM environment_data)", "Min Water Pollution"));
-        btnMinAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MIN(air_quality) FROM environment_data)", "Min Air Pollution"));
+        btnMinAir.setOnAction(e -> loadDataFromDatabase("SELECT * FROM environment_data WHERE air_quality = (SELECT MAX(air_quality) FROM environment_data)", "Lowest Air Pollution (Highest Air Quality)"));
 
         btnFilterWater.setOnAction(e -> {
             try {
