@@ -2,6 +2,8 @@
     Kamal Tarif
     Maria Matar
     Ghazal abu shibly
+    Ali Tellawi
+    Adham safadi
  */
 
 import javafx.application.Platform;
